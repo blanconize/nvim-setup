@@ -62,7 +62,8 @@ link_configs() {
   link .zsh-aliases      "$HOME/.zsh-aliases"
   link .zsh-tools        "$HOME/.zsh-tools"
   link .tmux.conf        "$HOME/.tmux.conf"
-  link nvim              "$HOME/.config/nvim"
+  reload_tmux
+  link nvim             "$HOME/.config/nvim"
 
   info "Linking Claude Code config..."
   mkdir -p "$HOME/.claude"
@@ -91,6 +92,7 @@ install_nvim_tooling() {
   ok "  done"
 }
 
+warn_if_stale "$DOTFILES"
 platform_preflight
 platform_packages
 install_shell

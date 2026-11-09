@@ -61,6 +61,28 @@ refute ".gitconfig no longer hardcodes osxkeychain" grep -q osxkeychain "$ROOT/.
 check  "macOS keeps the keychain helper" eq "$(git config -f "$ROOT/.gitconfig-macos" credential.helper)" osxkeychain
 check  "Linux uses gh as helper (works headless)" eq "$(git config -f "$ROOT/.gitconfig-linux" credential.helper)" '!gh auth git-credential'
 
+# --- stale checkout: local repos as "origin", no network
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+g() { git -c user.name=t -c user.email=t@t.test -c init.defaultBranch=main "$@" >/dev/null 2>&1; }
+g init --bare "$TMP/origin.git"
+g clone "$TMP/origin.git" "$TMP/mine"
+g -C "$TMP/mine" commit --allow-empty -m one
+g -C "$TMP/mine" push -u origin main
+g clone "$TMP/origin.git" "$TMP/other"
+check "a checkout matching its upstream is 0 behind" eq "$(checkout_behind "$TMP/mine")" 0
+check "says so"                                      has "$(warn_if_stale "$TMP/mine")" "up to date"
+g -C "$TMP/other" commit --allow-empty -m two
+g -C "$TMP/other" push
+check "fetches and counts commits missing locally"   eq "$(checkout_behind "$TMP/mine")" 1
+check "warns with the pull command"                  has "$(warn_if_stale "$TMP/mine")" "git -C $TMP/mine pull"
+check "warn_if_stale does not abort under set -e"    eq "$(bash -ec "source '$ROOT/install/lib.sh'; warn_if_stale '$TMP/mine' >/dev/null; echo went-on")" went-on
+g init "$TMP/loose"
+refute "a checkout without upstream is unknown"      checkout_behind "$TMP/loose"
+g -C "$TMP/other" remote set-url origin "$TMP/gone.git"
+refute "an unreachable upstream is unknown"          checkout_behind "$TMP/other"
+check  "an unknown state skips without a red warning" eq "$(warn_if_stale "$TMP/other" | grep -cF $'\033[31m')" 0
+unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
+
 # --- package manager detection and names
 pm_of() { eq "$(detect_pkg_manager "$FIX/os-release/$1")" "$2"; }
 check  "ubuntu uses apt"                   pm_of ubuntu apt

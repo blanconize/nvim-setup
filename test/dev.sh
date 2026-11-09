@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests the `dev` tmux layout (.zsh-tools) and the Ctrl-a v toggle (.tmux.conf)
-# on a private tmux server: own HOME and TMUX_TMPDIR, stubbed nvim/claude.
+# Tests the `dev` tmux layout (.zsh-tools), the Ctrl-a v toggle (.tmux.conf) and
+# the installer's tmux reload on a private tmux server: own HOME and TMUX_TMPDIR,
+# stubbed nvim/claude.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -61,5 +62,16 @@ check "nvim keeps ~60% after flipping"         near "$(height_pct)" 60
 press_prefix_v
 check "Ctrl-a v flips back"                    side_by_side
 check "nvim is back at ~55% of the width"      near "$(width_pct)" 55
+
+# --- install.sh reloads a tmux server that was started with an older config
+# shellcheck source=install/lib.sh
+source "$ROOT/install/lib.sh"
+tmux kill-server 2>/dev/null
+check  "reload_tmux is a quiet no-op without a running server" eq "$(reload_tmux 2>&1)" ""
+tmux -f /dev/null new-session -d -s old
+refute "a server started without the config lacks Ctrl-a v" press_prefix_v
+reload_tmux >/dev/null
+check  "reload_tmux makes the running server pick up Ctrl-a v" \
+  has "$(tmux list-keys -T prefix)" "select-layout main-horizontal"
 
 finish_tests

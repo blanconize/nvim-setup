@@ -35,6 +35,35 @@ ensure_line() { # ensure_line <file> <grep pattern> <line to append>
   fi
 }
 
+reload_tmux() { # a running tmux server reads ~/.tmux.conf only at start; linking alone changes nothing
+  tmux list-sessions >/dev/null 2>&1 || return 0
+  if tmux source-file "$HOME/.tmux.conf" >/dev/null 2>&1; then
+    ok "  reloaded the running tmux server"
+  else
+    warn "  the running tmux server rejected ~/.tmux.conf; restart it with 'tmux kill-server'"
+  fi
+}
+
+checkout_behind() ( # checkout_behind <repo>: upstream commits missing locally; fails when that is unknown
+  [ -n "$(git -C "$1" rev-parse --abbrev-ref '@{u}' 2>/dev/null)" ] || exit 1
+  # Never wait for a password or host-key prompt; keep a custom core.sshCommand
+  [ -n "$(git -C "$1" config core.sshCommand)" ] || export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=5}"
+  GIT_TERMINAL_PROMPT=0 git -C "$1" fetch --quiet 2>/dev/null || exit 1
+  git -C "$1" rev-list --count 'HEAD..@{u}'
+)
+
+warn_if_stale() { # warn_if_stale <repo>: installing from an old checkout links old configs
+  local behind
+  info "Checking whether $1 is up to date..."
+  if ! behind="$(checkout_behind "$1")"; then
+    info "  upstream not reachable, skipping"
+  elif [ "$behind" -gt 0 ]; then
+    warn "  $behind commit(s) behind upstream: run 'git -C $1 pull' and install again"
+  else
+    ok "  up to date"
+  fi
+}
+
 set_zsh_theme() { # set_zsh_theme <theme name> [rc file]: replaces or appends ZSH_THEME
   local rc="${2:-$HOME/.zshrc}" tmp
   touch "$rc"
