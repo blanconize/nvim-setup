@@ -140,7 +140,7 @@ Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 | `claude/settings.json` | Claude Code user settings: permission allow/deny list and the hooks below. |
 | `claude/hooks/guard-bash.sh` | PreToolUse: blocks `db:push`/`db:reset`/`db:seed`/`migrate:apply`, prisma/drizzle push & reset, destructive `psql`, `git --no-verify`. |
 | `claude/hooks/format-file.sh` | PostToolUse: runs the project's Prettier (or ruff) on every file Claude edits. |
-| `opencode/opencode.json` | opencode settings: asks before shell commands except the allow list mirrored from `claude/settings.json`; `policies` block the same commands as `guard-bash.sh` and reading `.env`/key files; built-in formatters; Context7 MCP. |
+| `opencode/opencode.json` | opencode settings: asks before shell commands except the allow list mirrored from `claude/settings.json`; `policies` block the same commands as `guard-bash.sh` and reading `.env`/key files, also via shell commands such as `cat .env`; built-in formatters; Context7 MCP. |
 | `install.sh`, `install/` | Installer: `lib.sh` helpers, `macos.sh` (Homebrew/iTerm2), `linux.sh` + `linux-pkg.sh` (apt/dnf/pacman) + `upstream.sh` (tools into `~/.local`). |
 | `test/` | `unit.sh` (helpers, no network; checks both guards against the same table of cases), `lint.sh` (shellcheck), `dev.sh` (the `dev` layouts and the tmux reload on a private tmux server), `linux.sh` (installs in Ubuntu/Debian/Fedora/Rocky/Arch containers and verifies; needs Docker, e.g. Colima). |
 | `skeletons/` | Templates loaded into new `*.tsx`, `*.test.tsx`, `*.sh`, `*.html` and blog-post `*.md` files. |

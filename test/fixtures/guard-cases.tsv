@@ -31,3 +31,18 @@ read	deny	keys/id_rsa.pub
 read	deny	~/.ssh/config
 read	allow	src/env.ts
 read	allow	README.md
+shell-opencode	deny	cat .env
+shell-opencode	deny	head -n 5 apps/web/.env.local
+shell-opencode	deny	tail .env.production
+shell-opencode	deny	rg SECRET .env
+shell-opencode	deny	cat ./.env
+shell-opencode	deny	cat certs/server.pem
+shell-opencode	deny	cat ~/.ssh/id_rsa
+shell-opencode	deny	wc -l keys/id_rsa.pub
+shell-opencode	deny	cd apps/web && cat .env
+shell-opencode	allow	rg process.env src
+shell-opencode	allow	rg "\.env" src
+shell-opencode	allow	rg dotenv package.json
+shell-opencode	allow	cat src/env.ts
+shell-opencode	allow	cat README.md
+shell-opencode	allow	pnpm test

@@ -186,9 +186,9 @@ glob_match() {
   case "$1" in $2) return 0 ;; esac
   case "$2" in *" *") [ "$1" = "${2% \*}" ] ;; *) return 1 ;; esac
 }
-# policy_denies <shell|read> <value>: a tool.use deny policy of that kind matches (shell: any sub-command)
+# policy_denies <shell|shell-opencode|read> <value>: a tool.use deny policy of that kind matches (shell: any sub-command)
 policy_denies() {
-  local kind=$1 part glob
+  local kind=${1%-opencode} part glob
   while IFS= read -r part; do
     part="${part#"${part%%[![:space:]]*}"}"; part="${part%"${part##*[![:space:]]}"}"
     while IFS= read -r glob; do
@@ -215,7 +215,7 @@ check "policy globs use only * and ?" eq "$(jq -r '.policies[].resource' "$OC" |
 while IFS=$'\t' read -r kind verdict value; do
   if [ "$verdict" = deny ]; then check "policy blocks $kind: $value" policy_denies "$kind" "$value"
   else refute "policy lets through $kind: $value" policy_denies "$kind" "$value"; fi
-  [ "$kind" = shell ] || continue
+  [ "$kind" = shell ] || continue # shell-opencode rows are opencode-only
   if [ "$verdict" = deny ]; then refute "guard-bash.sh blocks: $value" guard_allows "$value"
   else check "guard-bash.sh lets through: $value" guard_allows "$value"; fi
 done < "$FIX/guard-cases.tsv"
