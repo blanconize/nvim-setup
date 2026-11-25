@@ -550,6 +550,56 @@
       "action": "tool.use",
       "resource": "shell:*.ssh/*",
       "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.key *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.p12 *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*id_ecdsa*",
+      "effect": "deny"
     }
   ]
 }

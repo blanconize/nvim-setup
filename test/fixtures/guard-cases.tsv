@@ -50,3 +50,15 @@ shell	deny	FOO=1 pnpm db:push
 shell	deny	sudo pnpm db:reset
 shell	deny	time npm run db:seed
 shell-opencode	deny	(pnpm db:push)
+read	deny	certs/server.key
+read	deny	deploy/id_ed25519
+read	deny	keys/id_ecdsa.pub
+read	deny	certs/client.p12
+read	allow	src/keyboard.ts
+read	allow	locales/keys.json
+shell-opencode	deny	cat certs/server.key
+shell-opencode	deny	cat deploy/id_ed25519
+shell-opencode	deny	cat keys/id_ecdsa.pub
+shell-opencode	deny	cat certs/client.p12
+shell-opencode	allow	rg apiKey src
+shell-opencode	allow	cat src/keyboard.ts
