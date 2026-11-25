@@ -1,6 +1,6 @@
 # dotfiles
 
-Terminal-only development setup for macOS and Linux: **Neovim + tmux + Claude Code**
+Terminal-only development setup for macOS and Linux: **Neovim + tmux + Claude Code** (opencode as a switchable alternative)
 instead of VS Code. Tuned for our stack — Next.js/React 19/TypeScript with
 pnpm, Vitest and Playwright; Python with PDM.
 
@@ -105,7 +105,8 @@ side, and `Ctrl-a v` flips a running session (e.g. after moving it to the
 other monitor). tmux prefix is `Ctrl-a`; `|` / `-` split, `h j k l` move
 between panes.
 
-`Ctrl-a a` swaps the agent next to Neovim between Claude Code and opencode.
+`dev -o` starts the session with opencode instead of Claude Code (on a running
+session it switches the agent). `Ctrl-a a` swaps the agent next to Neovim between Claude Code and opencode.
 The other one is not stopped: it keeps running in a parked window, and the
 window list shows which agent is parked there. Both work in the same
 checkout, so don't give both of them write tasks on the same files at the
@@ -141,7 +142,7 @@ Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 | `nvim/init.lua` | Neovim: lazy.nvim, Treesitter, LSP via Mason (ts_ls, basedpyright, json, html, css, lua, bash, yaml; tailwind on demand), blink.cmp completion, conform (Prettier/ruff/stylua on save), nvim-lint (eslint_d/ruff), organize-imports on save for TS, fzf-lua, gitsigns/fugitive/diffview, vim-test (Vitest/pytest), oil.nvim, claudecode.nvim. |
 | `.tmux.conf` | Prefix `Ctrl-a`, vi keys, mouse, focus-events, path-preserving splits, `v` flips the dev layout (side by side ↔ stacked), `a` swaps the agent next to Neovim (Claude ↔ opencode). |
 | `bin/dev-agent` | Called by `Ctrl-a a`: swaps the agent pane next to Neovim with the parked one (`swap-pane`, nothing is restarted) and starts the other agent in a parked window the first time. |
-| `.zsh-tools` | `EDITOR=nvim`, fzf + zoxide shell integration, the `dev` function (picks side by side or stacked from the terminal's shape). |
+| `.zsh-tools` | `EDITOR=nvim`, fzf + zoxide shell integration, the `dev` function (picks side by side or stacked from the terminal's shape; `dev -o` starts with opencode), `~/.opencode/bin` on `PATH`. |
 | `.zsh-aliases` | pnpm shortcuts (`pd`, `pt`, `pv`, …), `g`, `lg`, `dc`, `k`, `kill_port <port>`. |
 | `.gitconfig` | Aliases (`st`, `lg`, `undo`, `psf`, `cln`, …), delta pager, zdiff3 conflicts, rebase-on-pull, credential helper per OS via `~/.gitconfig-os`. Repos under the work directory named in the `includeIf` (default `~/Development/aviam/`) get the work e-mail via `.gitconfig-aviam` — adjust both to your own layout and identity. |
 | `.gitignore_global` | Ignore rules for every repo. |

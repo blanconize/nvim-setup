@@ -3,6 +3,9 @@
 # Claude Code's native installer puts the binary here
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
+# opencode's installer runs with --no-modify-path, so the PATH entry lives here
+case ":$PATH:" in *":$HOME/.opencode/bin:"*) ;; *) export PATH="$HOME/.opencode/bin:$PATH" ;; esac
+
 # Machine-local secrets (API keys, e.g. CONTEXT7_API_KEY for the Context7 MCP plugin).
 # Never versioned: create with `chmod 600 ~/.zsh-secrets`.
 [ -f "$HOME/.zsh-secrets" ] && source "$HOME/.zsh-secrets"
@@ -22,21 +25,35 @@ fi
 # zoxide: `z <fuzzy dir>` jumps to recently used directories
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
-# dev [-v|-h] <dir>: tmux session per project — nvim + claude in the first window,
-# side by side on wide terminals, stacked (nvim on top) on portrait ones; -v / -h
-# force stacked / side by side, Ctrl-a v flips later. 2nd window: a shell.
+# dev [-v|-h] [-o] <dir>: tmux session per project — nvim + claude (-o: opencode)
+# in the first window, side by side on wide terminals, stacked (nvim on top) on
+# portrait ones; -v / -h force stacked / side by side, Ctrl-a v flips later,
+# Ctrl-a a swaps the agent. -o on a running session switches it to opencode.
+# 2nd window: a shell.
 # Uses window/pane ids: name targets like "session:edit" misparse in tmux 3.7.
 dev() {
-  local layout=""
-  case "$1" in
-    -v) layout=main-horizontal; shift ;;
-    -h) layout=main-vertical; shift ;;
-  esac
+  local layout="" agent=claude agent_cmd="claude --ide"
+  while true; do
+    case "$1" in
+      -v) layout=main-horizontal ;;
+      -h) layout=main-vertical ;;
+      -o) agent=opencode; agent_cmd=opencode ;;
+      *) break ;;
+    esac
+    shift
+  done
   local dir="${1:-.}"
   dir="$(cd "$dir" 2>/dev/null && pwd)" || { echo "no such dir: $1"; return 1; }
   local name
   name="$(basename "$dir" | tr '.' '_')"
   if tmux has-session -t "=$name" 2>/dev/null; then
+    if [ "$agent" = opencode ]; then
+      if command -v dev-agent >/dev/null 2>&1; then
+        dev-agent show opencode "=$name"
+      else
+        echo "dev-agent is not installed: run ./install.sh in the dotfiles repo"
+      fi
+    fi
     tmux attach -t "=$name"
     return
   fi
@@ -45,12 +62,13 @@ dev() {
   if [ -z "$layout" ]; then
     if (( cols < 2 * lines )); then layout=main-horizontal; else layout=main-vertical; fi
   fi
-  local edit_win nvim_pane claude_pane
+  local edit_win nvim_pane agent_pane
   read -r edit_win nvim_pane < <(tmux new-session -d -s "$name" -c "$dir" -n edit \
     -x "$cols" -y "$lines" -P -F '#{window_id} #{pane_id}')
   tmux send-keys -t "$nvim_pane" 'nvim' C-m
-  claude_pane="$(tmux split-window -t "$nvim_pane" -c "$dir" -P -F '#{pane_id}')"
-  tmux send-keys -t "$claude_pane" 'claude --ide' C-m
+  agent_pane="$(tmux split-window -t "$nvim_pane" -c "$dir" -P -F '#{pane_id}')"
+  tmux send-keys -t "$agent_pane" "$agent_cmd" C-m
+  tmux set-option -p -t "$agent_pane" @agent "$agent"
   tmux select-layout -t "$edit_win" "$layout"
   tmux new-window -d -t "=$name" -n shell -c "$dir"
   tmux select-window -t "$edit_win"

@@ -27,9 +27,12 @@ trap 'tmux kill-server 2>/dev/null; rm -rf "$TMP"' EXIT
 
 run_dev() { # run_dev <cols> <lines> [dev args...] -> session name "repo"
   tmux kill-server 2>/dev/null
+  : > "$TMP/started"
   zsh -c 'source "$1"; shift; COLUMNS=$1 LINES=$2; shift 2; dev "$@"' _ \
     "$ROOT/.zsh-tools" "$@" "$TMP/repo" >/dev/null 2>&1
 }
+# dev again on the session that is already running; output is passed through
+dev_again() { zsh -c 'source "$1"; shift; dev "$@"' _ "$ROOT/.zsh-tools" "$@" "$TMP/repo"; }
 
 # "<left> <top> <width> <height>" of a pane in the edit window (0 = nvim, 1 = claude)
 pane() { tmux list-panes -t '=repo:edit' -F '#{pane_left} #{pane_top} #{pane_width} #{pane_height}' | sed -n "$(($1 + 1))p"; }
@@ -173,6 +176,54 @@ check "without the installed script the key changes nothing" eq_agent 1 opencode
 check "the same pane stays next to nvim"               eq "$(pane_id 1)" "$agent_pane"
 check "and the binding names install.sh"               has "$(tmux list-keys -T prefix)" "install.sh"
 ln -s "$ROOT/bin/dev-agent" "$HOME/.local/bin/dev-agent"
+
+# --- dev -o starts with opencode; plain dev is unchanged
+run_dev 240 60
+check  "plain dev types claude --ide"            eventually started "claude --ide"
+check  "plain dev marks the pane as claude"      eq "$(agent_of "$(pane_id 1)")" claude
+refute "plain dev starts no opencode"            started "opencode"
+
+run_dev 240 60 -o
+check  "dev -o types opencode"                   eventually started "opencode"
+check  "dev -o marks the pane as opencode"       eq "$(agent_of "$(pane_id 1)")" opencode
+refute "dev -o starts no claude"                 started "claude --ide"
+check  "dev -o keeps the side-by-side layout"    side_by_side
+
+run_dev 240 60 -o -v
+check "dev -o -v stacks"                         stacked
+check "dev -o -v runs opencode"                  eq "$(agent_of "$(pane_id 1)")" opencode
+run_dev 100 80 -h -o
+check "dev -h -o goes side by side"              side_by_side
+check "dev -h -o runs opencode"                  eq "$(agent_of "$(pane_id 1)")" opencode
+
+run_dev 240 60
+dev_again -o >/dev/null 2>&1
+check "dev -o on a running claude session switches it" eq "$(agent_of "$(pane_id 1)")" opencode
+dev_again -o >/dev/null 2>&1
+check "a second dev -o does not switch back"     eq "$(agent_of "$(pane_id 1)")" opencode
+dev_again >/dev/null 2>&1
+check "plain dev leaves a running session as it is" eq "$(agent_of "$(pane_id 1)")" opencode
+
+tmux kill-server 2>/dev/null; old_session
+dev_again -o >/dev/null 2>&1
+check "dev -o adopts and switches a session from before this change" eq "$(agent_of "$(pane_id 1)")" opencode
+
+run_dev 240 60
+rm "$HOME/.local/bin/dev-agent"
+check "dev -o without the installed script names install.sh" has "$(dev_again -o 2>&1)" "install.sh"
+ln -s "$ROOT/bin/dev-agent" "$HOME/.local/bin/dev-agent"
+
+mkdir -p "$TMP/my repo.v2"
+tmux kill-server 2>/dev/null
+zsh -c 'source "$1"; COLUMNS=240 LINES=60; dev -o "$2"' _ "$ROOT/.zsh-tools" "$TMP/my repo.v2" >/dev/null 2>&1
+check "a directory with a space and a dot gets a session" tmux has-session -t '=my repo_v2'
+"$ROOT/bin/dev-agent" toggle '=my repo_v2'
+check "its second agent starts in that directory" \
+  has "$(tmux list-panes -s -t '=my repo_v2' -F '#{@agent} #{pane_current_path}' | grep '^claude ')" "my repo.v2"
+
+# shellcheck disable=SC2088,SC2016 # the tilde is prose; $HOME must expand in the child zsh
+check "~/.opencode/bin is on PATH after sourcing .zsh-tools" \
+  zsh -c 'source "$1"; case ":$PATH:" in *":$HOME/.opencode/bin:"*) ;; *) exit 1 ;; esac' _ "$ROOT/.zsh-tools"
 
 # --- install.sh reloads a tmux server that was started with an older config
 # shellcheck source=install/lib.sh
