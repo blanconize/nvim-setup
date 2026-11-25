@@ -35,9 +35,6 @@ running tmux server so open sessions pick up the new `~/.tmux.conf`
   sets `ZSH_THEME` in `~/.zshrc`,
 - installs Claude Code via the native installer (`~/.local/bin/claude`,
   self-updating),
-- installs opencode via its official script into `~/.opencode/bin` (without
-  touching shell files; the `PATH` entry comes from `.zsh-tools`) and links
-  `~/.config/opencode/opencode.json` and `~/.local/bin/dev-agent`,
 - makes iTerm2 the default terminal and generates the iTerm2 profile
   (see below),
 - symlinks every config file into `$HOME` (existing files are moved to
@@ -61,8 +58,11 @@ On Linux it instead
   font belongs on the client),
 - makes zsh the login shell (`chsh`); log in again afterwards.
 
-Everything else (oh-my-zsh, theme, Claude Code, symlinks, Neovim tooling)
-is the same on both. Git credentials: `~/.gitconfig-os` links to
+Everything else (oh-my-zsh, theme, Claude Code, opencode, symlinks, Neovim
+tooling) is the same on both. opencode comes from its official script into
+`~/.opencode/bin` (without touching shell files; the `PATH` entry comes from
+`.zsh-tools`), and the installer links `~/.config/opencode/opencode.json` and
+`~/.local/bin/dev-agent`. Git credentials: `~/.gitconfig-os` links to
 `.gitconfig-macos` (keychain) or `.gitconfig-linux`
 (`gh auth git-credential`, works headless).
 
@@ -74,7 +74,9 @@ Afterwards, once per machine: `gh auth login`, `opencode auth login`, and run
 Put machine-local secrets in `~/.zsh-secrets` (`chmod 600`, sourced by
 `.zsh-tools`) — in particular `export CONTEXT7_API_KEY="…"` so the Context7
 MCP plugin (current framework docs) runs on our plan instead of the anonymous
-rate limit; restart Claude Code after setting it.
+rate limit; restart Claude Code after setting it, and run
+`opencode service restart` for opencode (its background server reads the
+environment when it starts).
 Not synced on purpose: `~/.claude/projects/` (sessions, auto-memory) and
 `settings.local.json`. Git identity lives in `.gitconfig` /
 `.gitconfig-aviam` — change those if this is not your machine.
@@ -109,13 +111,16 @@ side, and `Ctrl-a v` flips a running session (e.g. after moving it to the
 other monitor). tmux prefix is `Ctrl-a`; `|` / `-` split, `h j k l` move
 between panes.
 
-`dev -o` starts the session with opencode instead of Claude Code (on a running
-session it switches the agent). `Ctrl-a a` swaps the agent next to Neovim between Claude Code and opencode.
-The other one is not stopped: it keeps running in a parked window, and the
-window list shows which agent is parked there. Both work in the same
-checkout, so don't give both of them write tasks on the same files at the
-same time. The `<leader>k` keys stay connected to Claude, even while Claude
-is parked.
+`dev -o` starts the session with opencode instead of Claude Code (on a
+running session it switches the agent). `Ctrl-a a` swaps the agent next to
+Neovim between Claude Code and opencode. The other one is not stopped: it
+keeps running in a parked window, and the window list shows which agent is
+parked there. Both work in the same checkout, so don't give both of them
+write tasks on the same files at the same time. The `<leader>k` keys stay
+connected to Claude, even while Claude is parked. If the agent pane next to
+Neovim was closed, `Ctrl-a a` only shows a message: bring the parked agent
+back with `tmux join-pane`, or end the session (`tmux kill-session`) and
+start `dev` again.
 
 `claude` is a shell function: it starts the CLI with `--ide`, warns when a
 session already runs in the same repo, and offers `--continue` for the last
@@ -135,9 +140,10 @@ Files Claude writes directly are reloaded automatically (`autoread` + tmux
 Neovim ~30 MB, tmux + shells ~40 MB, tsserver 60–500 MB, one Claude session
 300–600 MB. Once both agents have been used in a session (`Ctrl-a a`), both
 keep running, so count two agents. The opencode background server keeps
-running after a session ends; stop it with `opencode service stop`. The ESLint language server (~380 MB
-resident) is replaced by `nvim-lint` + `eslint_d` on save; the Tailwind language server (~600 MB) is
-installed but only started on demand with `:TailwindOn` / `<leader>kt`.
+running after a session ends; stop it with `opencode service stop`. The
+ESLint language server (~380 MB resident) is replaced by `nvim-lint` +
+`eslint_d` on save; the Tailwind language server (~600 MB) is installed but
+only started on demand with `:TailwindOn` / `<leader>kt`.
 Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 
 ## What's inside
@@ -155,7 +161,7 @@ Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 | `claude/settings.json` | Claude Code user settings: permission allow/deny list and the hooks below. |
 | `claude/hooks/guard-bash.sh` | PreToolUse: blocks `db:push`/`db:reset`/`db:seed`/`migrate:apply`, prisma/drizzle push & reset, destructive `psql`, `git --no-verify`. |
 | `claude/hooks/format-file.sh` | PostToolUse: runs the project's Prettier (or ruff) on every file Claude edits. |
-| `opencode/opencode.json` | opencode settings: asks before shell commands except the allow list mirrored from `claude/settings.json`; `policies` block the same commands as `guard-bash.sh` and reading `.env` files, key and certificate files and `~/.ssh` (a little stricter than the deny list in `claude/settings.json`); the shell part also covers the common forms of naming those files (for example `cat .env`), not as a guarantee; built-in formatters; Context7 MCP. |
+| `opencode/opencode.json` | opencode settings: asks before shell commands except the allow list mirrored from `claude/settings.json`; `policies` block the same commands as `guard-bash.sh` and reading `.env` files, key and certificate files, `~/.ssh` and `~/.zsh-secrets`. Stricter than the deny list in `claude/settings.json`: a shell command that names one of those files (common forms such as `cat .env` or `cat ".env"`, not a guarantee) is refused with no way to approve it, for example `cp .env.example .env`, so the developer runs such commands; built-in formatters; Context7 MCP. |
 | `install.sh`, `install/` | Installer: `lib.sh` helpers, `macos.sh` (Homebrew/iTerm2), `linux.sh` + `linux-pkg.sh` (apt/dnf/pacman) + `upstream.sh` (tools into `~/.local`). |
 | `test/` | `unit.sh` (helpers, no network; checks both guards against the same table of cases), `lint.sh` (shellcheck), `dev.sh` (the `dev` layouts and the tmux reload on a private tmux server; also runs in the containers), `linux.sh` (installs in Ubuntu/Debian/Fedora/Rocky/Arch containers and verifies; needs Docker, e.g. Colima). |
 | `skeletons/` | Templates loaded into new `*.tsx`, `*.test.tsx`, `*.sh`, `*.html` and blog-post `*.md` files. |

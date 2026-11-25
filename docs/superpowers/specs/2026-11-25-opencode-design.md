@@ -140,14 +140,22 @@ Reines JSON ohne Kommentare, damit die Tests es mit `jq` lesen können.
   1. `shell:…` für die Kommandos, die `guard-bash.sh` blockiert.
   2. `read:…` für `.env`, `.env.*`, `*.pem`, `id_rsa*` und alles unter
      `~/.ssh`, wie die `Read(...)`-Einträge unter `deny` in
-     `claude/settings.json`.
+     `claude/settings.json`, dazu `*.key`, `*.p12`, `id_ed25519*`,
+     `id_ecdsa*` und `~/.zsh-secrets`.
+  3. `shell:…` für Kommandos, die diese Dateien nennen (`cat .env`,
+     `cat ".env"`, `cat <.env`, `source ~/.zsh-secrets` …). Das deckt die
+     üblichen Formen ab, ist aber keine Garantie; gequotete `.key`-Pfade sind
+     nicht erfasst, damit `rg "event.key" src` erlaubt bleibt.
 - **`formatter`: `true`**. Das ersetzt `format-file.sh`; es gilt das Verhalten
   der eingebauten Formatter.
 - **`mcp.servers.context7`**: Remote-Server `https://mcp.context7.com/mcp`,
   `oauth: false`, Header `CONTEXT7_API_KEY` aus `{env:CONTEXT7_API_KEY}`.
 
 Die `shell:`-Richtlinien müssen diese Tabelle erfüllen. Sie ist die Abnahme,
-die genauen Globs wählt der Builder.
+die genauen Globs wählt der Builder. Die Fixture `test/fixtures/guard-cases.tsv`
+führt sie zeilenweise; Zeilen der Art `shell` prüft der Test auch gegen
+`guard-bash.sh`, Zeilen der Art `shell-opencode` nur gegen die Richtlinien,
+weil Claudes Hook sie nicht abdeckt (etwa die Dateinamen-Sperren).
 
 | Kommando | Ergebnis |
 |---|---|
@@ -306,3 +314,9 @@ Dokuments. Sie sind beim Review zu bestätigen oder zu ändern.
 8. Sessions von vor dieser Änderung werden übernommen (zweites Pane im
    `edit`-Fenster gilt als Claude), statt einen Neustart der Session zu
    verlangen.
+9. Der Wächter von opencode ist strenger als Claudes Deny-Liste: Er sperrt
+   zusätzlich `*.key`, `*.p12`, `id_ed25519*`, `id_ecdsa*` und
+   `~/.zsh-secrets`.
+10. Shell-Kommandos, die solche Dateien nennen, werden verweigert, nicht
+    nachgefragt (etwa `cp .env.example .env`); der Entwickler führt sie selbst
+    aus.
