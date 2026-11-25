@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Swaps the agent pane next to Neovim in a `dev` session between claude and
+# opencode. The agent that leaves keeps running in a parked window; nothing is
+# restarted. Bound to `Ctrl-a a` in .tmux.conf.
+#
+# The agent pane carries the pane option @agent (claude|opencode); a parked
+# window carries the window option @parked 1. Visible = @agent pane in a window
+# without @parked.
+set -uo pipefail
+
+usage() {
+  echo "usage: dev-agent toggle <session> | dev-agent show <claude|opencode> <session>" >&2
+  exit 2
+}
+
+say() { tmux display-message "dev-agent: $1"; }
+
+other_agent() { if [ "$1" = opencode ]; then echo claude; else echo opencode; fi; }
+start_command() { if [ "$1" = claude ]; then echo "claude --ide"; else echo opencode; fi; }
+
+# "<window_id> <pane_id> <agent>" for every pane that carries @agent
+agent_panes() {
+  tmux list-panes -s -t "$session:" -F '#{window_id} #{pane_id} #{@agent}' | awk 'NF == 3'
+}
+parked_windows() {
+  tmux list-windows -t "$session:" -F '#{window_id} #{@parked}' | awk '$2 == 1 { print $1 }'
+}
+
+# visible_pane / parked_pane <agent> print "<window_id> <pane_id> <agent>"
+visible_pane() {
+  local parked
+  parked="$(parked_windows)"
+  agent_panes | while read -r win pane agent; do
+    printf '%s\n' "$parked" | grep -qxF -- "$win" || { echo "$win $pane $agent"; break; }
+  done
+}
+parked_pane() {
+  local parked
+  parked="$(parked_windows)"
+  agent_panes | while read -r win pane agent; do
+    [ "$agent" = "$1" ] && printf '%s\n' "$parked" | grep -qxF -- "$win" && { echo "$win $pane"; break; }
+  done
+}
+
+# a session from before the marks: the second pane of a two-pane `edit` window is claude
+adopt() {
+  [ -n "$(agent_panes)" ] && return
+  local win panes name
+  while read -r win panes name; do
+    if [ "$name" = edit ] && [ "$panes" -eq 2 ]; then
+      tmux set-option -p -t "$(tmux list-panes -t "$win" -F '#{pane_id}' | sed -n 2p)" @agent claude
+      return
+    fi
+  done < <(tmux list-windows -t "$session:" -F '#{window_id} #{window_panes} #{window_name}')
+}
+
+# starts <agent> in a new parked window and prints "<window_id> <pane_id>"
+start_parked() {
+  local dir ids
+  dir="$(tmux display-message -p -t "$session:" '#{session_path}')"
+  ids="$(tmux new-window -d -t "$session:" -n "$1" -c "$dir" -P -F '#{window_id} #{pane_id}')" || return
+  tmux set-option -w -t "${ids% *}" @parked 1
+  tmux set-option -p -t "${ids#* }" @agent "$1"
+  tmux send-keys -t "${ids#* }" "$(start_command "$1")" C-m
+  echo "$ids"
+}
+
+toggle() {
+  adopt
+  local edit_win shown agent parked_win incoming
+  read -r edit_win shown agent < <(visible_pane)
+  [ -n "${shown:-}" ] || { say "no agent pane next to Neovim"; return; }
+  read -r parked_win incoming < <(parked_pane "$(other_agent "$agent")")
+  [ -n "${incoming:-}" ] || read -r parked_win incoming < <(start_parked "$(other_agent "$agent")")
+  [ -n "${incoming:-}" ] || return
+  tmux swap-pane -d -s "$incoming" -t "$shown"
+  tmux rename-window -t "$parked_win" "$agent"
+  tmux select-window -t "$edit_win"
+  tmux select-pane -t "$incoming"
+}
+
+show() {
+  adopt
+  local shown agent
+  read -r _ shown agent < <(visible_pane)
+  [ -n "${shown:-}" ] && [ "$agent" != "$1" ] && toggle
+}
+
+case "${1:-}" in
+  toggle) [ $# -eq 2 ] || usage; session="$2"; toggle ;;
+  show)
+    [ $# -eq 3 ] || usage
+    case "$2" in claude | opencode) ;; *) usage ;; esac
+    session="$3"; show "$2" ;;
+  *) usage ;;
+esac
+exit 0

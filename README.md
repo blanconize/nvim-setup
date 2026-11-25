@@ -105,6 +105,13 @@ side, and `Ctrl-a v` flips a running session (e.g. after moving it to the
 other monitor). tmux prefix is `Ctrl-a`; `|` / `-` split, `h j k l` move
 between panes.
 
+`Ctrl-a a` swaps the agent next to Neovim between Claude Code and opencode.
+The other one is not stopped: it keeps running in a parked window, and the
+window list shows which agent is parked there. Both work in the same
+checkout, so don't give both of them write tasks on the same files at the
+same time. The `<leader>k` keys stay connected to Claude, even while Claude
+is parked.
+
 `claude` is a shell function: it starts the CLI with `--ide`, warns when a
 session already runs in the same repo, and offers `--continue` for the last
 one. Inside Neovim, [claudecode.nvim](https://github.com/coder/claudecode.nvim)
@@ -121,8 +128,9 @@ Files Claude writes directly are reloaded automatically (`autoread` + tmux
 ### Memory budget
 
 Neovim ~30 MB, tmux + shells ~40 MB, tsserver 60–500 MB, one Claude session
-300–600 MB. The ESLint language server (~380 MB resident) is replaced by
-`nvim-lint` + `eslint_d` on save; the Tailwind language server (~600 MB) is
+300–600 MB. Once both agents have been used in a session (`Ctrl-a a`), both
+keep running, so count two agents. The ESLint language server (~380 MB
+resident) is replaced by `nvim-lint` + `eslint_d` on save; the Tailwind language server (~600 MB) is
 installed but only started on demand with `:TailwindOn` / `<leader>kt`.
 Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 
@@ -131,7 +139,8 @@ Quit the Claude desktop app and VS Code — together ~2.2 GB of Electron.
 | Path | Purpose |
 |---|---|
 | `nvim/init.lua` | Neovim: lazy.nvim, Treesitter, LSP via Mason (ts_ls, basedpyright, json, html, css, lua, bash, yaml; tailwind on demand), blink.cmp completion, conform (Prettier/ruff/stylua on save), nvim-lint (eslint_d/ruff), organize-imports on save for TS, fzf-lua, gitsigns/fugitive/diffview, vim-test (Vitest/pytest), oil.nvim, claudecode.nvim. |
-| `.tmux.conf` | Prefix `Ctrl-a`, vi keys, mouse, focus-events, path-preserving splits, `v` flips the dev layout (side by side ↔ stacked). |
+| `.tmux.conf` | Prefix `Ctrl-a`, vi keys, mouse, focus-events, path-preserving splits, `v` flips the dev layout (side by side ↔ stacked), `a` swaps the agent next to Neovim (Claude ↔ opencode). |
+| `bin/dev-agent` | Called by `Ctrl-a a`: swaps the agent pane next to Neovim with the parked one (`swap-pane`, nothing is restarted) and starts the other agent in a parked window the first time. |
 | `.zsh-tools` | `EDITOR=nvim`, fzf + zoxide shell integration, the `dev` function (picks side by side or stacked from the terminal's shape). |
 | `.zsh-aliases` | pnpm shortcuts (`pd`, `pt`, `pv`, …), `g`, `lg`, `dc`, `k`, `kill_port <port>`. |
 | `.gitconfig` | Aliases (`st`, `lg`, `undo`, `psf`, `cln`, …), delta pager, zdiff3 conflicts, rebase-on-pull, credential helper per OS via `~/.gitconfig-os`. Repos under the work directory named in the `includeIf` (default `~/Development/aviam/`) get the work e-mail via `.gitconfig-aviam` — adjust both to your own layout and identity. |
