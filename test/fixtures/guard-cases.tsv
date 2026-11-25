@@ -62,3 +62,20 @@ shell-opencode	deny	cat keys/id_ecdsa.pub
 shell-opencode	deny	cat certs/client.p12
 shell-opencode	allow	rg apiKey src
 shell-opencode	allow	cat src/keyboard.ts
+shell	deny	FOO=1 git commit --no-verify -m x
+shell	deny	sudo git push --no-verify
+shell	deny	/usr/bin/git commit --no-verify -m x
+shell	deny	git  commit --no-verify -m x
+shell-opencode	deny	git -C repo commit --no-verify -m x
+shell	allow	git log --oneline
+shell	allow	rg -- --no-verify .git/hooks/pre-commit
+read	deny	~/.zsh-secrets
+shell-opencode	deny	cat ~/.zsh-secrets
+shell-opencode	deny	source ~/.zsh-secrets
+shell-opencode	deny	cat ".env"
+shell-opencode	deny	cat "apps/web/.env"
+shell-opencode	deny	cat 'apps/web/.env.local'
+shell-opencode	deny	cat <.env
+shell-opencode	deny	cat "certs/server.pem"
+shell-opencode	deny	cat 'certs/client.p12'
+shell-opencode	allow	rg "event.key" src

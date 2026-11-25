@@ -428,12 +428,12 @@
     },
     {
       "action": "tool.use",
-      "resource": "shell:git commit *--no-verify*",
+      "resource": "shell:*git *commit*--no-verify*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:git push *--no-verify*",
+      "resource": "shell:*git *push*--no-verify*",
       "effect": "deny"
     },
     {
@@ -533,12 +533,12 @@
     },
     {
       "action": "tool.use",
-      "resource": "shell:*.pem",
+      "resource": "shell:*.pem*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*.pem *",
+      "resource": "shell:*.p12*",
       "effect": "deny"
     },
     {
@@ -583,12 +583,47 @@
     },
     {
       "action": "tool.use",
-      "resource": "shell:*.p12",
+      "resource": "shell:*<.env*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:*.p12 *",
+      "resource": "shell:*\".env\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*'.env'*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.env\"*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*/.env'*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*\".env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*'.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.zsh-secrets",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*.zsh-secrets*",
       "effect": "deny"
     },
     {
