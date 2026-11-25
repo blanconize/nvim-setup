@@ -42,7 +42,7 @@ check "an interactive zsh knows PNPM_HOME (pnpm add -g needs it)" \
   eq "$(zsh -ic 'echo $PNPM_HOME' 2>/dev/null)" "$HOME/.local/share/pnpm"
 
 check "an interactive zsh finds opencode" \
-  eq "$(zsh -ic 'command -v opencode' 2>/dev/null)" "$HOME/.opencode/bin/opencode"
+  eq "$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -ic 'command -v opencode' 2>/dev/null)" "$HOME/.opencode/bin/opencode"
 check "Lazy sync runs clean" nvim --headless "+Lazy! sync" +qa
 for pkg in $MASON_PKGS; do
   check "Mason installed $pkg" test -d "$HOME/.local/share/nvim/mason/packages/$pkg"
