@@ -77,5 +77,5 @@ platform_gui() {
 }
 
 platform_finish() {
-  ok "All set. Open a new iTerm2 window, run 'gh auth login' and 'claude' once to log in, then 'dev <repo>' to start a tmux session."
+  ok "All set. Open a new iTerm2 window, run 'gh auth login', 'claude' and 'opencode auth login' once to log in, then 'dev <repo>' to start a tmux session."
 }

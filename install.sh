@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Installs these dotfiles on macOS or Linux (apt, dnf or pacman): CLI tooling,
-# oh-my-zsh + theme, Claude Code, fonts/terminal where there is a GUI, Neovim
-# plugins/LSPs, and symlinks for every config file (including ~/.claude).
+# oh-my-zsh + theme, Claude Code, opencode, fonts/terminal where there is a GUI, Neovim
+# plugins/LSPs, and symlinks for every config file (including ~/.claude and ~/.config/opencode).
 # Nothing is pinned – every installer fetches the current version. Safe to
 # re-run; existing real files are backed up as <file>.bak.
 
@@ -71,6 +71,10 @@ link_configs() {
   link claude/settings.json  "$HOME/.claude/settings.json"
   link claude/hooks          "$HOME/.claude/hooks"
 
+  info "Linking opencode config..."
+  link opencode/opencode.json "$HOME/.config/opencode/opencode.json"
+  link bin/dev-agent          "$HOME/.local/bin/dev-agent"
+
   info "Wiring shell files into ~/.zshrc..."
   ensure_line "$HOME/.zshrc" 'zsh-aliases' 'source ~/.zsh-aliases'
   ensure_line "$HOME/.zshrc" 'zsh-tools'   'source ~/.zsh-tools'
@@ -97,6 +101,7 @@ platform_preflight
 platform_packages
 install_shell
 install_claude
+install_opencode
 platform_gui
 link_configs
 install_nvim_tooling

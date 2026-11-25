@@ -115,3 +115,14 @@ ensure_min_version() { # ensure_min_version <binary> <min version, 0 = any> <ins
   fi
   "$3"
 }
+
+install_opencode() {
+  info "Checking for opencode..."
+  export PATH="$HOME/.opencode/bin:$PATH"
+  if command -v opencode >/dev/null 2>&1; then
+    ok "  opencode $(tool_version opencode) is already installed"
+  else
+    warn "  installing opencode (official installer -> ~/.opencode/bin)"
+    curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
+  fi
+}

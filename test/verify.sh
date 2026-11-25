@@ -3,7 +3,7 @@
 set -uo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export PATH="$HOME/.local/bin:$HOME/.local/opt/node/bin:$HOME/.local/share/pnpm/bin:$HOME/.local/share/pnpm:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/opt/node/bin:$HOME/.local/share/pnpm/bin:$HOME/.local/share/pnpm:$HOME/.opencode/bin:$PATH"
 # shellcheck source=test/assert.sh
 source "$DOTFILES/test/assert.sh"
 # shellcheck source=install/lib.sh
@@ -12,7 +12,7 @@ source "$DOTFILES/install/lib.sh"
 check "nvim >= 0.11" version_ge "$(tool_version nvim)" 0.11
 check "fzf >= 0.48"  version_ge "$(tool_version fzf)" 0.48
 check "node >= 20"   version_ge "$(tool_version node)" 20
-for bin in zsh git rg tmux jq lsof pgrep gcc gh zoxide delta lazygit tree-sitter npm pnpm pdm claude; do
+for bin in zsh git rg tmux jq lsof pgrep gcc gh zoxide delta lazygit tree-sitter npm pnpm pdm claude opencode; do
   check "$bin is on PATH" command -v "$bin"
 done
 
@@ -25,6 +25,10 @@ check "~/.zsh-tools linked"              linked "$HOME/.zsh-tools" .zsh-tools
 check "~/.gitconfig linked"              linked "$HOME/.gitconfig" .gitconfig
 check "~/.gitconfig-os is the Linux one" linked "$HOME/.gitconfig-os" .gitconfig-linux
 check "~/.claude/settings.json linked"   linked "$HOME/.claude/settings.json" claude/settings.json
+check "~/.config/opencode/opencode.json linked" linked "$HOME/.config/opencode/opencode.json" opencode/opencode.json
+check "~/.local/bin/dev-agent linked"           linked "$HOME/.local/bin/dev-agent" bin/dev-agent
+refute "no global AGENTS.md shadows ~/.claude/CLAUDE.md" test -e "$HOME/.config/opencode/AGENTS.md"
+refute "the opencode installer left ~/.zshrc alone" grep -q '\.opencode' "$HOME/.zshrc"
 check "git uses gh as credential helper" \
   eq "$(git config --global --includes --get credential.helper)" '!gh auth git-credential'
 }
@@ -37,6 +41,8 @@ check "a non-login zsh finds the upstream nvim" \
 check "an interactive zsh knows PNPM_HOME (pnpm add -g needs it)" \
   eq "$(zsh -ic 'echo $PNPM_HOME' 2>/dev/null)" "$HOME/.local/share/pnpm"
 
+check "an interactive zsh finds opencode" \
+  eq "$(zsh -ic 'command -v opencode' 2>/dev/null)" "$HOME/.opencode/bin/opencode"
 check "Lazy sync runs clean" nvim --headless "+Lazy! sync" +qa
 for pkg in $MASON_PKGS; do
   check "Mason installed $pkg" test -d "$HOME/.local/share/nvim/mason/packages/$pkg"

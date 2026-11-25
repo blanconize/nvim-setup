@@ -220,4 +220,31 @@ while IFS=$'\t' read -r kind verdict value; do
   else check "guard-bash.sh lets through: $value" guard_allows "$value"; fi
 done < "$FIX/guard-cases.tsv"
 
+# --- install_opencode: official installer, PATH stays ours
+run_install_opencode() { # run_install_opencode <present|missing|broken>
+  rm -f "$TMP/oc-curl" "$TMP/oc-bash"
+  rm -rf "$TMP/ocbin" "$TMP/ochome"
+  mkdir -p "$TMP/ocbin" "$TMP/ochome"
+  if [ "$1" = present ]; then
+    printf '#!/bin/sh\necho "opencode v2.4.1"\n' > "$TMP/ocbin/opencode"
+    chmod +x "$TMP/ocbin/opencode"
+  fi
+  (
+    export HOME="$TMP/ochome" PATH="$TMP/ocbin:/usr/bin:/bin"
+    set -o pipefail
+    curl() { printf '%s\n' "$*" > "$TMP/oc-curl"; [ "${OC_MODE:-}" != broken ]; }
+    bash() { cat >/dev/null; printf '%s\n' "$*" > "$TMP/oc-bash"; }
+    OC_MODE="$1"
+    install_opencode
+  )
+}
+broken_opencode_install() { run_install_opencode broken >/dev/null 2>&1; }
+
+check  "an opencode already on PATH is kept, whatever installed it" has "$(run_install_opencode present)" "2.4.1 is already installed"
+refute "then nothing is downloaded"                test -e "$TMP/oc-curl"
+run_install_opencode missing >/dev/null
+check  "a missing opencode comes from the official installer" has "$(cat "$TMP/oc-curl")" https://opencode.ai/v2/install
+check  "the installer may not touch shell rc files" has "$(cat "$TMP/oc-bash")" "--no-modify-path"
+refute "a failed download fails the step"           broken_opencode_install
+
 finish_tests

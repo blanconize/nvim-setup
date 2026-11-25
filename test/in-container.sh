@@ -31,6 +31,8 @@ if [ "${TEST_GUI:-0}" = 1 ]; then display="DISPLAY=:0"; fi
 
 su - dev -c "cd ~/nvim-setup && $display ./install.sh"
 su - dev -c "$display ~/nvim-setup/test/verify.sh"
+su - dev -c "tmux -V"
+su - dev -c "nvim-setup/test/dev.sh"
 su - dev -c "cd ~/nvim-setup && $display ./install.sh" > /tmp/second-run.log 2>&1 \
   || { cat /tmp/second-run.log; exit 1; }
 if grep -qF $'\033[31m' /tmp/second-run.log; then

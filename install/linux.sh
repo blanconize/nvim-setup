@@ -86,5 +86,5 @@ platform_finish() {
     grep -qx "$zsh_path" /etc/shells || echo "$zsh_path" | as_root tee -a /etc/shells >/dev/null
     as_root chsh -s "$zsh_path" "$user"
   fi
-  ok "All set. Log in again (zsh is your login shell now), run 'gh auth login' and 'claude' once to log in, then 'dev <repo>' to start a tmux session."
+  ok "All set. Log in again (zsh is your login shell now), run 'gh auth login', 'claude' and 'opencode auth login' once to log in, then 'dev <repo>' to start a tmux session."
 }
