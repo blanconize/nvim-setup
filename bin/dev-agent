@@ -13,7 +13,7 @@ usage() {
   exit 2
 }
 
-say() { tmux display-message "dev-agent: $1"; }
+say() { tmux display-message -d 4000 "dev-agent: $1"; }
 
 other_agent() { if [ "$1" = opencode ]; then echo claude; else echo opencode; fi; }
 start_command() { if [ "$1" = claude ]; then echo "claude --ide"; else echo opencode; fi; }
@@ -26,7 +26,7 @@ parked_windows() {
   tmux list-windows -t "$session:" -F '#{window_id} #{@parked}' | awk '$2 == 1 { print $1 }'
 }
 
-# visible_pane / parked_pane <agent> print "<window_id> <pane_id> <agent>"
+# visible_pane prints "<window_id> <pane_id> <agent>"; parked_pane <agent> prints "<window_id> <pane_id>"
 visible_pane() {
   local parked
   parked="$(parked_windows)"
