@@ -1,0 +1,33 @@
+shell	deny	pnpm db:push
+shell	deny	pnpm run db:reset
+shell	deny	npx db:seed
+shell	deny	yarn db:deploy
+shell	deny	bun run db:migrate:apply
+shell	deny	npm run db:migrate:deploy
+shell	deny	cd apps/web && pnpm db:push
+shell	deny	prisma db push
+shell	deny	npx prisma migrate deploy
+shell	deny	prisma migrate reset
+shell	deny	drizzle-kit push
+shell	deny	git commit --no-verify -m x
+shell	deny	git push --no-verify
+shell	deny	psql -c "DROP TABLE x"
+shell	deny	psql -c "truncate x"
+shell	deny	psql -c "delete from x"
+shell	deny	psql -c "ALTER TABLE x ADD y int"
+shell	allow	pnpm db:generate
+shell	allow	pnpm db:studio
+shell	allow	prisma generate
+shell	allow	git commit -m x
+shell	allow	git push
+shell	allow	rg db:push
+read	deny	.env
+read	deny	apps/web/.env
+read	deny	.env.local
+read	deny	apps/web/.env.production
+read	deny	certs/server.pem
+read	deny	id_rsa
+read	deny	keys/id_rsa.pub
+read	deny	~/.ssh/config
+read	allow	src/env.ts
+read	allow	README.md

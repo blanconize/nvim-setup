@@ -1,0 +1,815 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "formatter": true,
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm lint *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm typecheck *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm type-check *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm test *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm build:verify *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm verify *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm format *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec vitest *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec playwright test *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec tsc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec eslint *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm install *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm why *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm ls *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm outdated *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pdm run test-unit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pdm run check-syntax *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git log *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git show *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git branch *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git blame *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git remote -v",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git fetch *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh issue list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh run view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rg *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "fd *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cat *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "head *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tail *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "wc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "jq *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "node -v",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm -v",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pg_isready *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "lsof -ti *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pdm run pytest *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pdm run test-cov *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npm view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm view *",
+      "effect": "allow"
+    }
+  ],
+  "policies": [
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm run db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pnpm exec db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm run db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npm exec db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn run db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:yarn exec db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx run db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:npx exec db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:seed*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:migrate:apply*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun run db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bun exec db:migrate:deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*prisma db push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*prisma migrate deploy*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*prisma migrate reset*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*drizzle-kit push*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git commit *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git push *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *drop*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *DROP*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *truncate*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *TRUNCATE*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *delete from*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *DELETE FROM*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *alter table*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:psql *ALTER TABLE*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.ssh/*",
+      "effect": "deny"
+    }
+  ]
+}

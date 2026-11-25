@@ -174,4 +174,50 @@ check "PATH line covers pnpm's bin layout" contains "$(echo "$LOCAL_PATH_LINE" |
 check "PATH line exports PNPM_HOME (oh-my-zsh replaces the ~/.zshrc pnpm wrote it to)" \
   eq "$(env -i HOME=/home/u PATH=/usr/bin:/bin bash -c "$LOCAL_PATH_LINE"$'\n''echo "$PNPM_HOME"')" /home/u/.local/share/pnpm
 
+# --- opencode config: mirrored allow list, guard table shared with guard-bash.sh
+OC="$ROOT/opencode/opencode.json"
+claude_allow() { jq -r '.permissions.allow[] | select(startswith("Bash(")) | .[5:-1] | sub(":\\*$"; " *")' "$ROOT/claude/settings.json" | sort; }
+oc_allow() { jq -r '.permissions[] | select(.action == "shell" and .effect == "allow") | .resource' "$OC" | sort; }
+valid_json() { jq -e . "$1" >/dev/null 2>&1; }
+guard_allows() { jq -n --arg c "$1" '{tool_input:{command:$c}}' | "$ROOT/claude/hooks/guard-bash.sh" 2>/dev/null; }
+# glob_match <value> <glob>: whole-value match; a glob ending in " *" also matches the bare command
+glob_match() {
+  # shellcheck disable=SC2254 # the glob is meant to expand
+  case "$1" in $2) return 0 ;; esac
+  case "$2" in *" *") [ "$1" = "${2% \*}" ] ;; *) return 1 ;; esac
+}
+# policy_denies <shell|read> <value>: a tool.use deny policy of that kind matches (shell: any sub-command)
+policy_denies() {
+  local kind=$1 part glob
+  while IFS= read -r part; do
+    part="${part#"${part%%[![:space:]]*}"}"; part="${part%"${part##*[![:space:]]}"}"
+    while IFS= read -r glob; do
+      glob_match "$part" "$glob" && return 0
+    done < <(jq -r --arg k "$kind:" '.policies[] | select(.resource | startswith($k)) | .resource[($k | length):]' "$OC")
+  done < <(if [ "$kind" = shell ]; then printf '%s\n' "$2" | sed -e 's/&&/\n/g' -e 's/||/\n/g' -e 's/;/\n/g' -e 's/|/\n/g'; else printf '%s\n' "$2"; fi)
+  return 1
+}
+
+check "opencode.json is valid JSON" valid_json "$OC"
+check "formatters are on" eq "$(jq -r .formatter "$OC")" true
+check "Context7 points at the remote MCP server" eq "$(jq -r .mcp.servers.context7.url "$OC")" https://mcp.context7.com/mcp
+check "Context7 reads its key from the environment" \
+  eq "$(jq -r .mcp.servers.context7.headers.CONTEXT7_API_KEY "$OC")" '{env:CONTEXT7_API_KEY}'
+check "shell asks by default (first rule)" \
+  eq "$(jq -c '.permissions[0]' "$OC")" '{"action":"shell","resource":"*","effect":"ask"}'
+check "the shell allow list mirrors claude/settings.json" eq "$(oc_allow)" "$(claude_allow)"
+check "permissions carry no deny: the guard lives in policies, a repo cannot lift it" \
+  eq "$(jq '[.permissions[] | select(.effect == "deny")] | length' "$OC")" 0
+check "every policy is a tool.use deny" \
+  eq "$(jq '[.policies[] | select(.action != "tool.use" or .effect != "deny")] | length' "$OC")" 0
+check "policy globs use only * and ?" eq "$(jq -r '.policies[].resource' "$OC" | grep -c '[][]')" 0
+
+while IFS=$'\t' read -r kind verdict value; do
+  if [ "$verdict" = deny ]; then check "policy blocks $kind: $value" policy_denies "$kind" "$value"
+  else refute "policy lets through $kind: $value" policy_denies "$kind" "$value"; fi
+  [ "$kind" = shell ] || continue
+  if [ "$verdict" = deny ]; then refute "guard-bash.sh blocks: $value" guard_allows "$value"
+  else check "guard-bash.sh lets through: $value" guard_allows "$value"; fi
+done < "$FIX/guard-cases.tsv"
+
 finish_tests
