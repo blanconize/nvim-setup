@@ -793,17 +793,7 @@
     },
     {
       "action": "tool.use",
-      "resource": "read:*.key",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
       "resource": "read:*id_rsa*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "read:*id_ed25519*",
       "effect": "deny"
     },
     {
