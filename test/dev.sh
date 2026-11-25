@@ -165,9 +165,12 @@ check "a session without an agent pane gets no new window" eq "$(tmux list-windo
 run_dev 240 60
 press_prefix a
 check "the key itself swaps the agent"                 eventually eq_agent 1 opencode
+agent_pane="$(pane_id 1)"
 rm "$HOME/.local/bin/dev-agent"
 press_prefix a
-check "without the installed script the key changes nothing" eq "$(windows)" 3
+sleep 0.5 # run-shell is asynchronous; here the test waits for nothing to happen
+check "without the installed script the key changes nothing" eq_agent 1 opencode
+check "the same pane stays next to nvim"               eq "$(pane_id 1)" "$agent_pane"
 check "and the binding names install.sh"               has "$(tmux list-keys -T prefix)" "install.sh"
 ln -s "$ROOT/bin/dev-agent" "$HOME/.local/bin/dev-agent"
 
