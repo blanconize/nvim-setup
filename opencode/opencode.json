@@ -258,452 +258,152 @@
   "policies": [
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:push*",
+      "resource": "shell:*pnpm *db:push*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:push*",
+      "resource": "shell:*pnpm *db:reset*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:push*",
+      "resource": "shell:*pnpm *db:seed*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:reset*",
+      "resource": "shell:*pnpm *db:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:reset*",
+      "resource": "shell:*pnpm *db:migrate:apply*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:reset*",
+      "resource": "shell:*pnpm *db:migrate:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:seed*",
+      "resource": "shell:*npm *db:push*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:seed*",
+      "resource": "shell:*npm *db:reset*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:seed*",
+      "resource": "shell:*npm *db:seed*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:deploy*",
+      "resource": "shell:*npm *db:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:deploy*",
+      "resource": "shell:*npm *db:migrate:apply*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:deploy*",
+      "resource": "shell:*npm *db:migrate:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:migrate:apply*",
+      "resource": "shell:*yarn *db:push*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:migrate:apply*",
+      "resource": "shell:*yarn *db:reset*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:migrate:apply*",
+      "resource": "shell:*yarn *db:seed*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm db:migrate:deploy*",
+      "resource": "shell:*yarn *db:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm run db:migrate:deploy*",
+      "resource": "shell:*yarn *db:migrate:apply*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:pnpm exec db:migrate:deploy*",
+      "resource": "shell:*yarn *db:migrate:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm db:push*",
+      "resource": "shell:*npx *db:push*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm run db:push*",
+      "resource": "shell:*npx *db:reset*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm exec db:push*",
+      "resource": "shell:*npx *db:seed*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm db:reset*",
+      "resource": "shell:*npx *db:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm run db:reset*",
+      "resource": "shell:*npx *db:migrate:apply*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm exec db:reset*",
+      "resource": "shell:*npx *db:migrate:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm db:seed*",
+      "resource": "shell:*bun *db:push*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm run db:seed*",
+      "resource": "shell:*bun *db:reset*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm exec db:seed*",
+      "resource": "shell:*bun *db:seed*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm db:deploy*",
+      "resource": "shell:*bun *db:deploy*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm run db:deploy*",
+      "resource": "shell:*bun *db:migrate:apply*",
       "effect": "deny"
     },
     {
       "action": "tool.use",
-      "resource": "shell:npm exec db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm run db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm exec db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm run db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npm exec db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn run db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:yarn exec db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx run db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:npx exec db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:push*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:reset*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:seed*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:migrate:apply*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun run db:migrate:deploy*",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:bun exec db:migrate:deploy*",
+      "resource": "shell:*bun *db:migrate:deploy*",
       "effect": "deny"
     },
     {

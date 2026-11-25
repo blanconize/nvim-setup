@@ -46,3 +46,7 @@ shell-opencode	allow	rg dotenv package.json
 shell-opencode	allow	cat src/env.ts
 shell-opencode	allow	cat README.md
 shell-opencode	allow	pnpm test
+shell	deny	FOO=1 pnpm db:push
+shell	deny	sudo pnpm db:reset
+shell	deny	time npm run db:seed
+shell-opencode	deny	(pnpm db:push)
