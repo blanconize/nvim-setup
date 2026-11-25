@@ -9,10 +9,21 @@ TMP="$(mktemp -d)"
 # shellcheck source=test/assert.sh
 source "$ROOT/test/assert.sh"
 
+# The invoking user's own tool directories (what install.sh put there, e.g. dev-agent)
+# must not leak into the test: it stubs everything it needs from $TMP/bin.
+clean_path=""
+while IFS= read -r dir; do
+  case "$dir" in "$HOME/.local/bin"|"$HOME/.opencode/bin") ;; *) clean_path="${clean_path:+$clean_path:}$dir" ;; esac
+done < <(printf '%s\n' "$PATH" | tr ':' '\n')
+PATH="$clean_path"
 export HOME="$TMP/home" TMUX_TMPDIR="$TMP/sock" SHELL=/bin/sh
 unset TMUX
 mkdir -p "$HOME" "$TMUX_TMPDIR" "$TMP/bin" "$TMP/repo"
 ln -s "$ROOT/.tmux.conf" "$HOME/.tmux.conf"
+# tmux starts the panes' shell as a login shell; Debian's /etc/profile resets PATH
+# and would hide the stubs.
+# shellcheck disable=SC2016 # $PATH must expand in the login shell, not here
+printf 'PATH="%s/bin:$PATH"\nexport PATH\n' "$TMP" > "$HOME/.profile"
 mkdir -p "$HOME/.local/bin" && ln -s "$ROOT/bin/dev-agent" "$HOME/.local/bin/dev-agent"
 # dev types `nvim` and `claude --ide` into the panes; keep them inert. The agents
 # log each start as one line to $TMP/started.
@@ -25,8 +36,16 @@ chmod +x "$TMP/bin/nvim" "$TMP/bin/claude" "$TMP/bin/opencode"
 export PATH="$TMP/bin:$PATH"
 trap 'tmux kill-server 2>/dev/null; rm -rf "$TMP"' EXIT
 
-run_dev() { # run_dev <cols> <lines> [dev args...] -> session name "repo"
+# kill-server returns before the server is gone; a new-session right after it can
+# connect to the dying server ("server exited unexpectedly").
+stop_server() {
+  local i
   tmux kill-server 2>/dev/null
+  for i in $(seq 100); do tmux has-session 2>/dev/null || return 0; sleep 0.05; done
+}
+
+run_dev() { # run_dev <cols> <lines> [dev args...] -> session name "repo"
+  stop_server
   : > "$TMP/started"
   zsh -c 'source "$1"; shift; COLUMNS=$1 LINES=$2; shift 2; dev "$@"' _ \
     "$ROOT/.zsh-tools" "$@" "$TMP/repo" >/dev/null 2>&1
@@ -48,6 +67,14 @@ press_prefix() {
   [ -s "$TMP/binding" ] && tmux source-file "$TMP/binding"
 }
 press_prefix_v() { press_prefix v; }
+# tmux up to 3.2 (Rocky 9: 3.2a) ignores new-session -x/-y without a client terminal:
+# the window stays 80x23, where 60% of the height is 13 rows + border + 9 = 56%.
+# Newer tmux honours the size and is checked against the real 60%.
+height_goal() {
+  local v major minor
+  v="$(tmux -V | grep -oE '[0-9]+\.[0-9]+' | head -1)"; major="${v%%.*}"; minor="${v#*.}"
+  if [ "$major" -lt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -le 2 ]; }; then echo 56; else echo 60; fi
+}
 near() { [ "$1" -ge $(($2 - 2)) ] && [ "$1" -le $(($2 + 2)) ] || { printf '     %s is not ~%s\n' "$1" "$2"; return 1; }; }
 
 toggle()   { "$ROOT/bin/dev-agent" toggle "${1:-=repo}"; }
@@ -78,7 +105,7 @@ check "the shell window still exists"                    tmux has-session -t '=r
 
 run_dev 100 80
 check "a portrait terminal stacks nvim above claude" stacked
-check "nvim gets ~60% of the height"                 near "$(height_pct)" 60
+check "nvim gets ~60% of the height"                 near "$(height_pct)" "$(height_goal)"
 
 run_dev 240 60 -v
 check "dev -v stacks even on a wide terminal" stacked
@@ -88,7 +115,7 @@ check "dev -h goes side by side even in portrait" side_by_side
 run_dev 240 60
 check "Ctrl-a v is bound"                       press_prefix_v
 check "Ctrl-a v flips side by side to stacked" stacked
-check "nvim keeps ~60% after flipping"         near "$(height_pct)" 60
+check "nvim keeps ~60% after flipping"         near "$(height_pct)" "$(height_goal)"
 press_prefix_v
 check "Ctrl-a v flips back"                    side_by_side
 check "nvim is back at ~55% of the width"      near "$(width_pct)" 55
@@ -115,7 +142,7 @@ check "no further window was created"                  eq "$(windows)" 3
 run_dev 100 80
 toggle
 check "a stacked layout stays stacked"                 stacked
-check "nvim keeps ~60% of the height"                  near "$(height_pct)" 60
+check "nvim keeps ~60% of the height"                  near "$(height_pct)" "$(height_goal)"
 
 run_dev 240 60
 press_prefix v
@@ -150,17 +177,17 @@ toggle
 check "a closed visible agent creates nothing"         eq "$(windows)" 3
 check "the parked agent stays untouched"               eq "$(agent_of "$parked_pane")" claude
 
-tmux kill-server 2>/dev/null; old_session
+stop_server; old_session
 toggle
 check "a session from before this change is adopted"   eq "$(agent_of "$(pane_id 1)")" opencode
 check "its second pane counted as claude"              eq "$(parked)" claude
 
-tmux kill-server 2>/dev/null; old_session
+stop_server; old_session
 tmux split-window -t '=repo:edit'
 toggle
 check "an unmarked edit window with three panes is not adopted" eq "$(windows)" 2
 
-tmux kill-server 2>/dev/null
+stop_server
 tmux new-session -d -s plain
 toggle '=plain'
 check "a session without an agent pane gets no new window" eq "$(tmux list-windows -t '=plain' | wc -l | tr -d ' ')" 1
@@ -204,7 +231,7 @@ check "a second dev -o does not switch back"     eq "$(agent_of "$(pane_id 1)")"
 dev_again >/dev/null 2>&1
 check "plain dev leaves a running session as it is" eq "$(agent_of "$(pane_id 1)")" opencode
 
-tmux kill-server 2>/dev/null; old_session
+stop_server; old_session
 dev_again -o >/dev/null 2>&1
 check "dev -o adopts and switches a session from before this change" eq "$(agent_of "$(pane_id 1)")" opencode
 
@@ -214,7 +241,7 @@ check "dev -o without the installed script names install.sh" has "$(dev_again -o
 ln -s "$ROOT/bin/dev-agent" "$HOME/.local/bin/dev-agent"
 
 mkdir -p "$TMP/my repo.v2"
-tmux kill-server 2>/dev/null
+stop_server
 zsh -c 'source "$1"; COLUMNS=240 LINES=60; dev -o "$2"' _ "$ROOT/.zsh-tools" "$TMP/my repo.v2" >/dev/null 2>&1
 check "a directory with a space and a dot gets a session" tmux has-session -t '=my repo_v2'
 "$ROOT/bin/dev-agent" toggle '=my repo_v2'
@@ -228,7 +255,7 @@ check "~/.opencode/bin is on PATH after sourcing .zsh-tools" \
 # --- install.sh reloads a tmux server that was started with an older config
 # shellcheck source=install/lib.sh
 source "$ROOT/install/lib.sh"
-tmux kill-server 2>/dev/null
+stop_server
 check  "reload_tmux is a quiet no-op without a running server" eq "$(reload_tmux 2>&1)" ""
 tmux -f /dev/null new-session -d -s old
 refute "a server started without the config lacks Ctrl-a v" press_prefix_v
