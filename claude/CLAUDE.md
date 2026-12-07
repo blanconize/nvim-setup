@@ -31,3 +31,7 @@ Repo-level `AGENTS.md`/`CLAUDE.md` add project specifics and override these.
 - Function ≤ 30 lines (`.ts`) / ≤ 60 lines (`.tsx`); file ≤ 200 lines; complexity ≤ 10; nesting ≤ 3; ≤ 3 positional parameters. Over a limit = refactor signal.
 - Comments only for a non-obvious why. Tests are the documentation: `it("denies a Sachbearbeiter from finalising an invoice")`.
 - Read env at the top of one server-only module and re-export typed values.
+
+## Local workers (this machine)
+- If `~/agent-hub` exists: before you write or execute an implementation plan, load the skill `local-workers`. It says which tasks a local model carries out and how their results reach the feature branch.
+- This section does not apply to a worker that the hub started.

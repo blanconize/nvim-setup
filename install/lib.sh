@@ -9,8 +9,8 @@ ok()    { printf '\033[32m%s\033[0m\n' "$1"; }
 warn()  { printf '\033[31m%s\033[0m\n' "$1"; }
 die()   { warn "$1"; exit 1; }
 
-link() { # link <repo path> <target>
-  local src="$DOTFILES/$1" dst="$2"
+link_abs() { # link_abs <absolute source> <target>
+  local src="$1" dst="$2"
   mkdir -p "$(dirname "$dst")"
   if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
     ok "  $dst already linked"
@@ -23,6 +23,17 @@ link() { # link <repo path> <target>
   fi
   ln -s "$src" "$dst"
   ok "  linked $dst -> $src"
+}
+
+link() { # link <repo path> <target>
+  link_abs "$DOTFILES/$1" "$2"
+}
+
+link_agent_hub() { # the hub (~/agent-hub) is a repository of its own; without it nothing is linked
+  [ -d "$HOME/agent-hub" ] || return 0
+  info "Linking the agent hub..."
+  link_abs "$HOME/agent-hub/skill/local-workers" "$HOME/.claude/skills/local-workers"
+  link_abs "$HOME/agent-hub/bin/hub"             "$HOME/.local/bin/hub"
 }
 
 ensure_line() { # ensure_line <file> <grep pattern> <line to append>

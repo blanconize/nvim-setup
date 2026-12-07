@@ -74,6 +74,7 @@ link_configs() {
   info "Linking opencode config..."
   link opencode/opencode.json "$HOME/.config/opencode/opencode.json"
   link bin/dev-agent          "$HOME/.local/bin/dev-agent"
+  link_agent_hub
 
   info "Wiring shell files into ~/.zshrc..."
   ensure_line "$HOME/.zshrc" 'zsh-aliases' 'source ~/.zsh-aliases'

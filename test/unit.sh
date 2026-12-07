@@ -247,4 +247,26 @@ check  "a missing opencode comes from the official installer" has "$(cat "$TMP/o
 check  "the installer may not touch shell rc files" has "$(cat "$TMP/oc-bash")" "--no-modify-path"
 refute "a failed download fails the step"           broken_opencode_install
 
+# --- link_abs / link_agent_hub
+mkdir -p "$TMP/abs/src" "$TMP/abs/home"
+printf 'x\n' > "$TMP/abs/src/file"
+link_abs "$TMP/abs/src/file" "$TMP/abs/home/.local/bin/file" >/dev/null
+check "link_abs links a file from outside the repository" eq "$(readlink "$TMP/abs/home/.local/bin/file")" "$TMP/abs/src/file"
+check "link_abs keeps a link that is already right" has "$(link_abs "$TMP/abs/src/file" "$TMP/abs/home/.local/bin/file")" "already linked"
+printf 'mine\n' > "$TMP/abs/home/real"
+link_abs "$TMP/abs/src/file" "$TMP/abs/home/real" >/dev/null
+check "link_abs backs up a real file"              eq "$(cat "$TMP/abs/home/real.bak")" mine
+check "and puts the link in its place"             eq "$(readlink "$TMP/abs/home/real")" "$TMP/abs/src/file"
+
+run_link_agent_hub() ( HOME="$1"; link_agent_hub )
+mkdir -p "$TMP/nohub"
+run_link_agent_hub "$TMP/nohub" >/dev/null
+refute "without ~/agent-hub no skill is linked"    test -e "$TMP/nohub/.claude"
+refute "and no hub command"                        test -e "$TMP/nohub/.local"
+mkdir -p "$TMP/withhub/agent-hub/skill/local-workers" "$TMP/withhub/agent-hub/bin"
+: > "$TMP/withhub/agent-hub/bin/hub"
+run_link_agent_hub "$TMP/withhub" >/dev/null
+check "with ~/agent-hub the skill is linked"       eq "$(readlink "$TMP/withhub/.claude/skills/local-workers")" "$TMP/withhub/agent-hub/skill/local-workers"
+check "and the hub command"                        eq "$(readlink "$TMP/withhub/.local/bin/hub")" "$TMP/withhub/agent-hub/bin/hub"
+
 finish_tests

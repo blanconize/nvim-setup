@@ -93,6 +93,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.local/bin/hub\" ] && \"$HOME/.local/bin/hub\" pending --hook || true"
+          }
+        ]
+      }
     ]
   },
   "enabledPlugins": {
