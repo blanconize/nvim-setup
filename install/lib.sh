@@ -39,7 +39,7 @@ link_agent_hub() { # the hub (~/agent-hub) is a repository of its own; without i
 link_claude_setup() { # the global rules and the shared notes (~/Development/claude-setup) are a repository of their own
   local cs="$HOME/Development/claude-setup"
   if [ ! -e "$cs/CLAUDE.md" ]; then
-    warn "  $cs not found: clone it there for the global rules and the shared notes"
+    info "  $cs not found: clone it there for the global rules and the shared notes"
     if [ -L "$HOME/.claude/CLAUDE.md" ] && [ ! -e "$HOME/.claude/CLAUDE.md" ]; then
       warn "  $HOME/.claude/CLAUDE.md points at a file that is gone"
     fi

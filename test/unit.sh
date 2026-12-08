@@ -284,6 +284,8 @@ mkdir -p "$TMP/nosetup"
 out="$(run_link_claude_setup "$TMP/nosetup")"
 refute "without claude-setup no rules are linked"   test -e "$TMP/nosetup/.claude/CLAUDE.md"
 check  "and the installer says what to clone"       has "$out" "Development/claude-setup not found"
+alarms() { case "$1" in *$'\033[31m'*) return 0 ;; esac; return 1; } # red: test/in-container.sh fails a second run that prints any
+refute "a missing claude-setup is a notice, no alarm" alarms "$out"
 cs="$TMP/withsetup/Development/claude-setup"
 mkdir -p "$cs/hooks"; git init -q -b main "$cs"; printf 'rules\n' > "$cs/CLAUDE.md"
 run_link_claude_setup "$TMP/withsetup" >/dev/null
@@ -294,7 +296,9 @@ out="$(run_link_claude_setup "$TMP/plain")"
 check  "a clone that is no repository still gives the rules" eq "$(readlink "$TMP/plain/.claude/CLAUDE.md")" "$plain/CLAUDE.md"
 check  "and the installer says the scan is off"     has "$out" "is not a git repository"
 mkdir -p "$TMP/dangling/.claude"; ln -s "$TMP/gone/CLAUDE.md" "$TMP/dangling/.claude/CLAUDE.md"
-check  "a link to rules that are gone is reported"  has "$(run_link_claude_setup "$TMP/dangling")" "points at a file that is gone"
+out="$(run_link_claude_setup "$TMP/dangling")"
+check  "a link to rules that are gone is reported"  has "$out" "points at a file that is gone"
+check  "and that is an alarm"                       alarms "$out"
 refute "the rules no longer live in this repository" test -e "$ROOT/claude/CLAUDE.md"
 
 finish_tests
