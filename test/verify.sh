@@ -12,7 +12,8 @@ source "$DOTFILES/install/lib.sh"
 check "nvim >= 0.11" version_ge "$(tool_version nvim)" 0.11
 check "fzf >= 0.48"  version_ge "$(tool_version fzf)" 0.48
 check "node >= 20"   version_ge "$(tool_version node)" 20
-for bin in zsh git rg tmux jq lsof pgrep gcc gh zoxide delta lazygit tree-sitter npm pnpm pdm claude opencode; do
+check "gitleaks >= 8.25" version_ge "$(tool_version gitleaks)" 8.25
+for bin in zsh git rg tmux jq lsof pgrep gcc gh zoxide delta lazygit tree-sitter gitleaks npm pnpm pdm claude opencode; do
   check "$bin is on PATH" command -v "$bin"
 done
 

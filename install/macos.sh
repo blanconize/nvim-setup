@@ -55,6 +55,7 @@ platform_packages() {
   ensure_tool gh gh
   ensure_tool zoxide zoxide
   ensure_tool jq jq
+  ensure_tool gitleaks gitleaks   # notes-sync scans every note before it is committed
   ensure_tool duti duti   # sets the default terminal app
   ensure_tool node node   # Mason installs ts_ls/eslint_d/prettier via npm
   ensure_tool pnpm pnpm

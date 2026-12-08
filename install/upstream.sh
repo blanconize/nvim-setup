@@ -58,6 +58,7 @@ install_release_binary() { # install_release_binary <owner/repo> <asset regex> <
 
 install_fzf()         { install_release_binary junegunn/fzf "^fzf-.*-linux_($(arch_regex))\.tar\.gz$" fzf; }
 install_lazygit()     { install_release_binary jesseduffield/lazygit "^lazygit_.*_linux_($(arch_regex))\.tar\.gz$" lazygit; }
+install_gitleaks()    { install_release_binary gitleaks/gitleaks "^gitleaks_.*_linux_($(arch_regex))\.tar\.gz$" gitleaks; }
 install_delta()       { install_release_binary dandavison/delta "^delta-.*-($(arch_regex))-unknown-linux-gnu\.tar\.gz$" delta; }
 install_tree_sitter() { install_release_binary tree-sitter/tree-sitter "^tree-sitter-linux-($(arch_regex))\.gz$" tree-sitter; }
 

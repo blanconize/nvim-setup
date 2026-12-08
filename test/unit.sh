@@ -128,6 +128,19 @@ check  "picks the arm64 neovim tarball" \
   eq "$(asset "^nvim-linux-($(arch_regex aarch64))\.tar\.gz$")" https://example.test/nvim-linux-arm64.tar.gz
 check  "matches asset names case-insensitively (lazygit's Linux_)" \
   eq "$(asset "^lazygit_.*_linux_($(arch_regex x86_64))\.tar\.gz$")" https://example.test/lazygit_linux.tar.gz
+gitleaks_asset() ( # gitleaks_asset <machine>: the URL install_gitleaks would download on that CPU
+  machine="$1"
+  uname() { echo "$machine"; }
+  install_release_binary() { release_asset_url "$1" "$2"; }
+  install_gitleaks 2>/dev/null
+)
+check  "finds the gitleaks asset for x86_64"        eq "$(gitleaks_asset x86_64)" https://example.test/gitleaks_8.30.1_linux_x64.tar.gz
+check  "and for arm64"                              eq "$(gitleaks_asset aarch64)" https://example.test/gitleaks_8.30.1_linux_arm64.tar.gz
+defined() { declare -F "$1" >/dev/null; }
+check  "install_gitleaks is defined"                defined install_gitleaks
+check  "Linux gets a gitleaks that knows [[allowlists]]" \
+  grep -q '^  ensure_min_version gitleaks 8\.25 install_gitleaks' "$ROOT/install/linux.sh"
+check  "macOS gets gitleaks from Homebrew"          grep -q '^  ensure_tool gitleaks gitleaks' "$ROOT/install/macos.sh"
 refute "fails when no asset matches" asset '^nope$'
 check  "a missing asset warns on stderr, not into the captured URL" eq "$(asset '^nope$')" ""
 

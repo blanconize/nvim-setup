@@ -41,6 +41,7 @@ platform_packages() {
   ensure_min_version lazygit 0 install_lazygit
   ensure_min_version delta 0 install_delta
   ensure_min_version tree-sitter 0 install_tree_sitter
+  ensure_min_version gitleaks 8.25 install_gitleaks   # notes-sync scans every note; its config needs [[allowlists]]
   ensure_min_version node 20 install_node
   command -v npm >/dev/null 2>&1 || install_node   # Debian packages npm separately
   ensure_min_version pnpm 0 install_pnpm

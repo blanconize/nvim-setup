@@ -27,8 +27,8 @@ running tmux server so open sessions pick up the new `~/.tmux.conf`
 (tmux reads it only at server start). On macOS it
 
 - installs Homebrew if missing, then `zsh`, `ripgrep`, `fzf`, `neovim`,
-  `tmux`, `git-delta`, `lazygit`, `gh`, `zoxide`, `jq`, `node`, `pnpm`,
-  `pdm`,
+  `tmux`, `git-delta`, `lazygit`, `gh`, `zoxide`, `jq`, `gitleaks`,
+  `node`, `pnpm`, `pdm`,
 - installs iTerm2 and `JetBrainsMono Nerd Font` (casks),
 - installs [oh-my-zsh](https://ohmyz.sh), the
   [honukai](https://github.com/oskarkrawczyk/honukai-iterm-zsh) theme and
@@ -50,7 +50,7 @@ On Linux it instead
   and `gh` (on Debian/Ubuntu from GitHub's apt repository),
 - installs what distros ship too old or not at all from upstream into
   `~/.local` (no root): Neovim ≥ 0.11, fzf ≥ 0.48, lazygit, delta,
-  tree-sitter, Node LTS (only if the distro's is < 20 or lacks npm), pnpm,
+  tree-sitter, gitleaks ≥ 8.25, Node LTS (only if the distro's is < 20 or lacks npm), pnpm,
   pdm — and puts `~/.local/bin` on the `PATH` via `~/.zshenv` and
   `~/.profile`,
 - installs JetBrainsMono Nerd Font into `~/.local/share/fonts` only when it
