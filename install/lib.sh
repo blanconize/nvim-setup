@@ -37,15 +37,19 @@ link_agent_hub() { # the hub (~/agent-hub) is a repository of its own; without i
 }
 
 link_claude_setup() { # the global rules and the shared notes (~/Development/claude-setup) are a repository of their own
-  local cs="$HOME/Development/claude-setup"
+  local cs="$HOME/Development/claude-setup" rules="$HOME/.claude/CLAUDE.md" dead=0
+  if [ -L "$rules" ] && [ ! -e "$rules" ]; then dead=1; fi
   if [ ! -e "$cs/CLAUDE.md" ]; then
-    info "  $cs not found: clone it there for the global rules and the shared notes"
-    if [ -L "$HOME/.claude/CLAUDE.md" ] && [ ! -e "$HOME/.claude/CLAUDE.md" ]; then
-      warn "  $HOME/.claude/CLAUDE.md points at a file that is gone"
+    if [ -e "$cs" ]; then
+      warn "  $cs exists but holds no CLAUDE.md: move it aside, clone the repository there, copy its notes into the clone, then run this installer again"
+    else
+      info "  $cs not found: clone it there for the global rules and the shared notes, then run this installer again"
     fi
+    [ "$dead" = 0 ] || warn "  $rules points at a file that is gone"
     return 0
   fi
-  link_abs "$cs/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  [ "$dead" = 0 ] || rm -f "$rules" # a dead link holds nothing; backing it up would overwrite an earlier backup
+  link_abs "$cs/CLAUDE.md" "$rules"
   if [ -e "$cs/.git" ]; then
     git -C "$cs" config core.hooksPath hooks
   else

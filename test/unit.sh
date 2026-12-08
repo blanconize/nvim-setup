@@ -293,9 +293,10 @@ check "and the hub command"                        eq "$(readlink "$TMP/withhub/
 
 # --- link_claude_setup
 run_link_claude_setup() ( HOME="$1"; link_claude_setup )
+present() { [ -e "$1" ] || [ -L "$1" ]; } # test -e alone is false for a dead link
 mkdir -p "$TMP/nosetup"
 out="$(run_link_claude_setup "$TMP/nosetup")"
-refute "without claude-setup no rules are linked"   test -e "$TMP/nosetup/.claude/CLAUDE.md"
+refute "without claude-setup no rules are linked"   present "$TMP/nosetup/.claude/CLAUDE.md"
 check  "and the installer says what to clone"       has "$out" "Development/claude-setup not found"
 alarms() { case "$1" in *$'\033[31m'*) return 0 ;; esac; return 1; } # red: test/in-container.sh fails a second run that prints any
 refute "a missing claude-setup is a notice, no alarm" alarms "$out"
@@ -312,6 +313,28 @@ mkdir -p "$TMP/dangling/.claude"; ln -s "$TMP/gone/CLAUDE.md" "$TMP/dangling/.cl
 out="$(run_link_claude_setup "$TMP/dangling")"
 check  "a link to rules that are gone is reported"  has "$out" "points at a file that is gone"
 check  "and that is an alarm"                       alarms "$out"
-refute "the rules no longer live in this repository" test -e "$ROOT/claude/CLAUDE.md"
+refute "the rules no longer live in this repository" present "$ROOT/claude/CLAUDE.md"
+check  "install.sh links the rules through link_claude_setup" grep -q '^  link_claude_setup$' "$ROOT/install.sh"
+refute "and links no rules file of its own"         grep -q 'claude/CLAUDE\.md' "$ROOT/install.sh"
+
+# fix 2 and 3: machines that were installed before, or hold a folder that is no clone
+up="$TMP/upgrade"; cs="$up/Development/claude-setup"
+mkdir -p "$cs" "$up/.claude"; git init -q -b main "$cs"; printf 'rules\n' > "$cs/CLAUDE.md"
+ln -s "$TMP/gone/CLAUDE.md" "$up/.claude/CLAUDE.md"; printf 'mine\n' > "$up/.claude/CLAUDE.md.bak"
+out="$(run_link_claude_setup "$up")"
+check  "a dead link from an earlier install is replaced" eq "$(readlink "$up/.claude/CLAUDE.md")" "$cs/CLAUDE.md"
+check  "and an earlier backup keeps its content"    eq "$(cat "$up/.claude/CLAUDE.md.bak" 2>/dev/null)" mine
+refute "and replacing a dead link is no alarm"      alarms "$out"
+own="$TMP/ownrules"; cs="$own/Development/claude-setup"
+mkdir -p "$cs" "$own/.claude"; git init -q -b main "$cs"; printf 'rules\n' > "$cs/CLAUDE.md"
+printf 'other\n' > "$own/other.md"; ln -s "$own/other.md" "$own/.claude/CLAUDE.md"
+run_link_claude_setup "$own" >/dev/null
+check  "a link to other rules that exist is backed up" eq "$(readlink "$own/.claude/CLAUDE.md.bak")" "$own/other.md"
+mkdir -p "$TMP/half/Development/claude-setup/notes"
+out="$(run_link_claude_setup "$TMP/half")"
+check  "a folder in its place that is no clone is reported" has "$out" "holds no CLAUDE.md"
+check  "and that needs the user"                    alarms "$out"
+refute "and no rules are linked then"               present "$TMP/half/.claude/CLAUDE.md"
+check  "the installer says to run it again after cloning" has "$(run_link_claude_setup "$TMP/nosetup")" "run this installer again"
 
 finish_tests
