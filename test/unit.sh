@@ -206,6 +206,15 @@ check "Context7 reads its key from the environment" \
 check "shell asks by default (first rule)" \
   eq "$(jq -c '.permissions[0]' "$OC")" '{"action":"shell","resource":"*","effect":"ask"}'
 check "the shell allow list mirrors claude/settings.json" eq "$(oc_allow)" "$(claude_allow)"
+CS="$ROOT/claude/settings.json"
+# shellcheck disable=SC2088  # the tilde is the literal value in the JSON; Claude Code expands it, not the shell
+check "notes go to the shared folder"              eq "$(jq -r .autoMemoryDirectory "$CS")" '~/Development/claude-setup/notes'
+check "a session start pulls the notes"             has "$(jq -r '.hooks.SessionStart[].hooks[].command' "$CS")" 'notes-sync" pull || true'
+check "a written note is pushed"                    has "$(jq -r '.hooks.PostToolUse[].hooks[].command' "$CS")" 'notes-sync" push --hook || true'
+check "a session end pushes what is left"           has "$(jq -r '.hooks.SessionEnd[].hooks[].command' "$CS")" 'notes-sync" push --detach || true'
+check "a notes hook does nothing without the script" \
+  eq "$(jq '[.hooks[][].hooks[].command | select(test("notes-sync")) | select(startswith("[ -x ") | not)] | length' "$CS")" 0
+check "opencode loads the notes index"              eq "$(jq -c .instructions "$OC")" '["~/Development/claude-setup/notes/MEMORY.md"]'
 check "permissions carry no deny: the guard lives in policies, a repo cannot lift it" \
   eq "$(jq '[.permissions[] | select(.effect == "deny")] | length' "$OC")" 0
 check "every policy is a tool.use deny" \

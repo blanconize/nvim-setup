@@ -92,6 +92,15 @@
             "command": "~/.claude/hooks/format-file.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/Development/claude-setup/bin/notes-sync\" ] && \"$HOME/Development/claude-setup/bin/notes-sync\" push --hook || true"
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -101,6 +110,26 @@
           {
             "type": "command",
             "command": "[ -x \"$HOME/.local/bin/hub\" ] && \"$HOME/.local/bin/hub\" pending --hook || true"
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/Development/claude-setup/bin/notes-sync\" ] && \"$HOME/Development/claude-setup/bin/notes-sync\" pull || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/Development/claude-setup/bin/notes-sync\" ] && \"$HOME/Development/claude-setup/bin/notes-sync\" push --detach || true"
           }
         ]
       }
@@ -144,5 +173,6 @@
       "**Primary use of Claude Code**: software development",
       "**Org-specific CLIs**: None configured"
     ]
-  }
+  },
+  "autoMemoryDirectory": "~/Development/claude-setup/notes"
 }
