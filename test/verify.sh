@@ -25,6 +25,7 @@ check "~/.zsh-tools linked"              linked "$HOME/.zsh-tools" .zsh-tools
 check "~/.gitconfig linked"              linked "$HOME/.gitconfig" .gitconfig
 check "~/.gitconfig-os is the Linux one" linked "$HOME/.gitconfig-os" .gitconfig-linux
 check "~/.claude/settings.json linked"   linked "$HOME/.claude/settings.json" claude/settings.json
+refute "no rules are linked without claude-setup" test -e "$HOME/.claude/CLAUDE.md"
 check "~/.config/opencode/opencode.json linked" linked "$HOME/.config/opencode/opencode.json" opencode/opencode.json
 check "~/.local/bin/dev-agent linked"           linked "$HOME/.local/bin/dev-agent" bin/dev-agent
 refute "no global AGENTS.md shadows ~/.claude/CLAUDE.md" test -e "$HOME/.config/opencode/AGENTS.md"

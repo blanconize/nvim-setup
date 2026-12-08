@@ -269,4 +269,23 @@ run_link_agent_hub "$TMP/withhub" >/dev/null
 check "with ~/agent-hub the skill is linked"       eq "$(readlink "$TMP/withhub/.claude/skills/local-workers")" "$TMP/withhub/agent-hub/skill/local-workers"
 check "and the hub command"                        eq "$(readlink "$TMP/withhub/.local/bin/hub")" "$TMP/withhub/agent-hub/bin/hub"
 
+# --- link_claude_setup
+run_link_claude_setup() ( HOME="$1"; link_claude_setup )
+mkdir -p "$TMP/nosetup"
+out="$(run_link_claude_setup "$TMP/nosetup")"
+refute "without claude-setup no rules are linked"   test -e "$TMP/nosetup/.claude/CLAUDE.md"
+check  "and the installer says what to clone"       has "$out" "Development/claude-setup not found"
+cs="$TMP/withsetup/Development/claude-setup"
+mkdir -p "$cs/hooks"; git init -q -b main "$cs"; printf 'rules\n' > "$cs/CLAUDE.md"
+run_link_claude_setup "$TMP/withsetup" >/dev/null
+check  "with claude-setup the rules are linked"     eq "$(readlink "$TMP/withsetup/.claude/CLAUDE.md")" "$cs/CLAUDE.md"
+check  "and its commits run the secret scan"        eq "$(git -C "$cs" config core.hooksPath)" hooks
+plain="$TMP/plain/Development/claude-setup"; mkdir -p "$plain"; printf 'rules\n' > "$plain/CLAUDE.md"
+out="$(run_link_claude_setup "$TMP/plain")"
+check  "a clone that is no repository still gives the rules" eq "$(readlink "$TMP/plain/.claude/CLAUDE.md")" "$plain/CLAUDE.md"
+check  "and the installer says the scan is off"     has "$out" "is not a git repository"
+mkdir -p "$TMP/dangling/.claude"; ln -s "$TMP/gone/CLAUDE.md" "$TMP/dangling/.claude/CLAUDE.md"
+check  "a link to rules that are gone is reported"  has "$(run_link_claude_setup "$TMP/dangling")" "points at a file that is gone"
+refute "the rules no longer live in this repository" test -e "$ROOT/claude/CLAUDE.md"
+
 finish_tests

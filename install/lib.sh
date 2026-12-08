@@ -36,6 +36,23 @@ link_agent_hub() { # the hub (~/agent-hub) is a repository of its own; without i
   link_abs "$HOME/agent-hub/bin/hub"             "$HOME/.local/bin/hub"
 }
 
+link_claude_setup() { # the global rules and the shared notes (~/Development/claude-setup) are a repository of their own
+  local cs="$HOME/Development/claude-setup"
+  if [ ! -e "$cs/CLAUDE.md" ]; then
+    warn "  $cs not found: clone it there for the global rules and the shared notes"
+    if [ -L "$HOME/.claude/CLAUDE.md" ] && [ ! -e "$HOME/.claude/CLAUDE.md" ]; then
+      warn "  $HOME/.claude/CLAUDE.md points at a file that is gone"
+    fi
+    return 0
+  fi
+  link_abs "$cs/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  if [ -e "$cs/.git" ]; then
+    git -C "$cs" config core.hooksPath hooks
+  else
+    warn "  $cs is not a git repository: the secret scan is not switched on"
+  fi
+}
+
 ensure_line() { # ensure_line <file> <grep pattern> <line to append>
   touch "$1"
   if grep -q "$2" "$1"; then

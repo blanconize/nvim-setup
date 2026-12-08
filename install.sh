@@ -67,7 +67,7 @@ link_configs() {
 
   info "Linking Claude Code config..."
   mkdir -p "$HOME/.claude"
-  link claude/CLAUDE.md      "$HOME/.claude/CLAUDE.md"
+  link_claude_setup
   link claude/settings.json  "$HOME/.claude/settings.json"
   link claude/hooks          "$HOME/.claude/hooks"
 
